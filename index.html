@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A little introduction to Adam, a student from Chad who enjoys football." />
+  <title>Adam | Personal Introduction</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173b32;
+        --muted: #dedacb;
+        --paper: #101010;
+      --green: #176b52;
+      --green-dark: #103f34;
+      --coral: #f07858;
+      --yellow: #f3cb5d;
+      --line: #d8e1d5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+        background-color: #171717;
+        background-image: radial-gradient(rgba(243, 203, 93, 0.3) 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+      line-height: 1.6;
+    }
+
+    .page {
+      width: min(100% - 40px, 1040px);
+      margin: 0 auto;
+      padding: 42px 0 32px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+        color: var(--yellow);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .topline::before {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--coral);
+      content: "";
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      align-items: center;
+      gap: clamp(28px, 7vw, 76px);
+      padding: clamp(28px, 7vw, 64px);
+      overflow: hidden;
+      border-radius: 8px;
+        background-color: #171717;
+        background-image: radial-gradient(rgba(243, 203, 93, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #fffdf6;
+      animation: arrive 550ms ease-out both;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 4.25rem;
+      line-height: 1.05;
+    }
+
+    h1 span {
+      color: var(--yellow);
+    }
+
+    .lead {
+      max-width: 540px;
+      margin: 0;
+      color: #e5eee7;
+      font-size: 1.12rem;
+    }
+
+    .avatar {
+      position: relative;
+      justify-self: center;
+      width: min(100%, 250px);
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 5px solid #fffdf6;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .avatar-halo {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: #f3cb5d;
+    }
+
+    .avatar-shirt {
+      position: absolute;
+      z-index: 1;
+      bottom: -8%;
+      left: 12%;
+      width: 76%;
+      height: 45%;
+      border-radius: 48% 48% 0 0;
+      background: var(--green);
+    }
+
+    .avatar-neck {
+      position: absolute;
+      z-index: 2;
+      top: 59%;
+      left: 40%;
+      width: 20%;
+      height: 19%;
+      background: #a36347;
+    }
+
+    .avatar-face {
+      position: absolute;
+      z-index: 3;
+      top: 28%;
+      left: 31%;
+      width: 38%;
+      height: 42%;
+      border-radius: 47% 47% 45% 45%;
+      background: #a36347;
+    }
+
+    .avatar-hair {
+      position: absolute;
+      z-index: 4;
+      top: 23%;
+      left: 27%;
+      width: 46%;
+      height: 26%;
+      border-radius: 50% 50% 38% 38%;
+      background: #263b37;
+    }
+
+    .avatar-eye {
+      position: absolute;
+      z-index: 5;
+      top: 46%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #173c3b;
+    }
+
+    .avatar-eye-left {
+      left: 41%;
+    }
+
+    .avatar-eye-right {
+      left: 56%;
+    }
+
+    .avatar-smile {
+      position: absolute;
+      z-index: 5;
+      top: 57%;
+      left: 46%;
+      width: 9%;
+      height: 5px;
+      border-bottom: 2px solid #713f35;
+      border-radius: 50%;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .detail {
+      padding: 22px 24px;
+      border-top: 4px solid var(--yellow);
+      border-radius: 8px;
+        background: #1d1d1b;
+      animation: arrive 550ms ease-out both;
+    }
+
+    .detail:nth-child(2) {
+      border-top-color: var(--coral);
+      animation-delay: 100ms;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+        color: var(--yellow);
+      font-size: 1.05rem;
+    }
+
+    .detail p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 24px;
+      padding: 18px 0 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 28px, 480px);
+        padding: 28px 0;
+      }
+
+      .intro {
+        grid-template-columns: 1fr;
+        gap: 26px;
+        padding: 30px 24px;
+      }
+
+      h1 {
+        font-size: 3rem;
+      }
+
+      .avatar {
+        width: min(190px, 65%);
+      }
+
+      .details {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="topline">A little about me</p>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Hello, I'm <span>Adam.</span></h1>
+        <p class="lead">I'm an ambitious man from Chad. I have a bachelor's degree and am currently a student at KIC.</p>
+      </div>
+      <div class="avatar" role="img" aria-label="Illustrated profile avatar for Adam">
+        <span class="avatar-halo" aria-hidden="true"></span>
+        <span class="avatar-shirt" aria-hidden="true"></span>
+        <span class="avatar-neck" aria-hidden="true"></span>
+        <span class="avatar-face" aria-hidden="true"></span>
+        <span class="avatar-hair" aria-hidden="true"></span>
+        <span class="avatar-eye avatar-eye-left" aria-hidden="true"></span>
+        <span class="avatar-eye avatar-eye-right" aria-hidden="true"></span>
+        <span class="avatar-smile" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <section class="details" aria-label="More about Adam">
+      <article class="detail">
+        <h2>Hobbies &amp; interests</h2>
+        <p>I enjoy playing football, and I am ambitious.</p>
+      </article>
+      <article class="detail">
+        <h2>My education</h2>
+        <p>Bachelor's degree and a student at KIC</p>
+      </article>
+    </section>
+
+    <footer>Thanks for stopping by!</footer>
+  </main>
+</body>
+</html>
