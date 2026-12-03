@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Swap skills, share a little time, and get to know your neighborhood with SkillSwap.">
+  <title>SkillSwap — good things grow when shared</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" data-page="home" aria-label="SkillSwap home">
+      <span class="brand-mark" aria-hidden="true">↗</span> SkillSwap<span class="brand-period">.</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-link active" data-page="home">Home</button>
+      <button class="nav-link" data-page="matches">Find a match</button>
+      <button class="nav-link" data-page="swaps">My swaps <span id="pending-count" class="nav-count" hidden>0</span></button>
+    </nav>
+    <button id="header-profile" class="header-profile" aria-label="Set up your profile">
+      <span class="avatar avatar-small" aria-hidden="true">+</span><span id="header-name">Join the neighborhood</span>
+    </button>
+  </header>
+
+  <main>
+    <section id="home-page" class="page active" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> A little know-how goes a long way</div>
+          <h1 id="hero-title">Good things grow<br>when <span>shared.</span></h1>
+          <p class="hero-intro">Trade an hour of what you know for an hour of something new. Meet your neighbors, learn together, and keep it wonderfully local.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" data-page="profile">Find your first swap <span aria-hidden="true">↗</span></button>
+            <button class="text-button" data-page="how-it-works">See how it works <span aria-hidden="true">↓</span></button>
+          </div>
+          <div class="community-proof">
+            <div class="avatar-stack" aria-hidden="true"><span class="avatar avatar-peach">M</span><span class="avatar avatar-blue">J</span><span class="avatar avatar-green">A</span><span class="avatar avatar-lilac">+</span></div>
+            <span>Good neighbors. <strong>Good at sharing.</strong></span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of two neighbors exchanging a plant and a book">
+          <div class="art-sun"></div><div class="art-circle"></div>
+          <div class="art-note note-top"><span>✿</span> Your next favorite skill</div>
+          <div class="art-scene">
+            <div class="plant-pot"><div class="plant-leaf leaf-one"></div><div class="plant-leaf leaf-two"></div><div class="plant-leaf leaf-three"></div><div class="pot"></div></div>
+            <div class="book-stack"><div class="book book-one"></div><div class="book book-two"></div><div class="book book-three"></div></div>
+            <div class="person person-left"><div class="person-head"></div><div class="person-body"></div><div class="person-arm"></div></div>
+            <div class="person person-right"><div class="person-head"></div><div class="person-body"></div><div class="person-arm"></div></div>
+            <div class="swap-spark">↔</div>
+          </div>
+          <div class="art-note note-bottom"><span>✦</span> No money. Just good energy.</div>
+        </div>
+      </div>
+
+      <section id="how-it-works" class="how-section" aria-labelledby="how-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Easy as one, two, swap</p><h2 id="how-title">A good trade starts<br>with a hello.</h2></div>
+          <p class="section-aside">No fees, no ratings to chase. Just neighbors helping neighbors, one hour at a time.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon icon-sun" aria-hidden="true">☀</div><h3>Share your thing</h3><p>Tell us what you can teach in an hour—and what you'd love to learn.</p></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon icon-leaf" aria-hidden="true">↗</div><h3>Find your people</h3><p>We'll find friendly folks nearby whose skills fit yours, both ways if we're lucky.</p></article>
+          <article class="step-card"><span class="step-number">03</span><div class="step-icon icon-heart" aria-hidden="true">♡</div><h3>Meet &amp; swap</h3><p>Pick a public spot, share what you know, and leave with a new skill (and maybe a friend).</p></article>
+        </div>
+      </section>
+      <div class="safety-banner"><span class="safety-icon" aria-hidden="true">♥</span><div><strong>A little safety goes a long way.</strong><span>Meet in a public place and let a friend know where you're going.</span></div><a href="#safety" data-page="safety">Our safety tips <span aria-hidden="true">→</span></a></div>
+    </section>
+
+    <section id="profile-page" class="page content-page" aria-labelledby="profile-title" hidden>
+      <div class="page-heading"><p class="eyebrow">Your neighborhood starts here</p><h1 id="profile-title">Let's get to know you.</h1><p>A few details help us find a good match close to home.</p></div>
+      <form id="profile-form" class="form-card">
+        <label for="profile-name">Your name</label><input id="profile-name" name="name" autocomplete="name" required maxlength="48" placeholder="e.g. Jamie Lee">
+        <label for="profile-neighborhood">Neighborhood or city</label><input id="profile-neighborhood" name="neighborhood" autocomplete="address-level2" required maxlength="64" placeholder="e.g. Alberta Arts, Portland">
+        <div class="form-divider"></div>
+        <div class="field-label"><label for="profile-teach">I can teach...</label><span>Something you can share in about an hour</span></div>
+        <input id="profile-teach" name="teach" required maxlength="64" placeholder="e.g. Sourdough baking">
+        <label for="profile-teach-description">A little more about it <span class="optional">(optional)</span></label><textarea id="profile-teach-description" name="teachDescription" rows="2" maxlength="180" placeholder="What would someone learn in an hour?"></textarea>
+        <div class="form-divider"></div>
+        <div class="field-label"><label for="profile-learn">I want to learn...</label><span>Curiosity counts as a good reason</span></div>
+        <input id="profile-learn" name="learn" required maxlength="64" placeholder="e.g. Basic bike repair">
+        <div class="form-note"><span aria-hidden="true">✦</span> SkillSwap is always free. Your time and know-how are the only things we trade.</div>
+        <button class="button button-primary form-submit" type="submit">Show me my matches <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+
+    <section id="matches-page" class="page content-page" aria-labelledby="matches-title" hidden>
+      <div class="page-heading matches-heading"><div><p class="eyebrow">Good skills, good neighbors</p><h1 id="matches-title">Your kind of people.</h1><p id="matches-subtitle">A few lovely neighbors, right around the corner.</p></div><button class="button button-secondary" data-page="profile">Edit my skills <span aria-hidden="true">✎</span></button></div>
+      <div class="match-summary"><span class="match-summary-icon" aria-hidden="true">✦</span><span><strong id="match-count">0 neighbors</strong> nearby whose skills could be just the thing.</span><span class="sort-note">Best matches first <span aria-hidden="true">↓</span></span></div>
+      <div id="matches-list" class="matches-grid"></div>
+    </section>
+
+    <section id="request-page" class="page content-page" aria-labelledby="request-title" hidden>
+      <button class="back-button" data-page="matches">← Back to matches</button>
+      <div class="page-heading"><p class="eyebrow">Start with a friendly hello</p><h1 id="request-title">Propose a swap.</h1><p>Suggest a time and public place. You can figure out the details together.</p></div>
+      <form id="request-form" class="form-card">
+        <div id="request-person" class="request-person"></div>
+        <label for="request-message">Your message</label><textarea id="request-message" name="message" rows="4" required maxlength="500" placeholder="Hi! I'd love to learn more about..."></textarea>
+        <div class="form-row">
+          <div><label for="request-time">Suggested time</label><input id="request-time" name="time" type="datetime-local" required></div>
+          <div><label for="request-place">Suggested public place</label><input id="request-place" name="place" required maxlength="100" placeholder="e.g. Maplewood Library"></div>
+        </div>
+        <div class="safety-inline"><span aria-hidden="true">♥</span> Public places are a great first-meet choice. Let someone you trust know your plans.</div>
+        <button class="button button-primary form-submit" type="submit">Send swap proposal <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+
+    <section id="swaps-page" class="page content-page" aria-labelledby="swaps-title" hidden>
+      <div class="page-heading"><p class="eyebrow">Your little corner of community</p><h1 id="swaps-title">My swaps.</h1><p>Every good skill shared makes a neighborhood a little closer.</p></div>
+      <div class="swap-tabs" role="tablist" aria-label="Swap status">
+        <button class="swap-tab active" role="tab" aria-selected="true" data-status="upcoming">Upcoming</button>
+        <button class="swap-tab" role="tab" aria-selected="false" data-status="pending">Pending</button>
+        <button class="swap-tab" role="tab" aria-selected="false" data-status="completed">Completed</button>
+      </div>
+      <div id="swaps-list" class="swaps-list"></div>
+    </section>
+
+    <section id="safety-page" class="page content-page" aria-labelledby="safety-title" hidden>
+      <button class="back-button" data-page="home">← Back home</button>
+      <div class="page-heading"><p class="eyebrow">Look out for one another</p><h1 id="safety-title">A few thoughtful tips.</h1><p>Skill-sharing should feel good for everyone. Trust your instincts and take your time.</p></div>
+      <div class="safety-card"><h2>Before you meet</h2><ul><li>Choose a well-lit, public place for your first swap, like a library or cafe.</li><li>Tell a friend or family member where you're going and who you'll meet.</li><li>Keep your first exchange simple, and arrange your own transport.</li><li>Only share contact details you're comfortable sharing.</li><li>If something doesn't feel right, it's okay to cancel or leave.</li></ul></div>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="brand footer-brand" href="#" data-page="home"><span class="brand-mark" aria-hidden="true">↗</span> SkillSwap<span class="brand-period">.</span></a><span>Made for neighbors, shared with care.</span><button class="report-button" id="report-general">Report a concern</button></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="feedback-dialog" class="feedback-dialog" aria-labelledby="feedback-title">
+    <form id="feedback-form">
+      <button type="button" class="dialog-close" aria-label="Close">×</button>
+      <p class="eyebrow">A little appreciation</p><h2 id="feedback-title">How was your swap?</h2>
+      <label class="thumbs-label" for="feedback-rating">Leave a thumbs-up?</label><select id="feedback-rating" name="rating"><option value="up">👍 Yes, lovely!</option><option value="neutral">It was okay</option></select>
+      <label for="feedback-comment">A kind note <span class="optional">(optional)</span></label><textarea id="feedback-comment" name="comment" rows="3" maxlength="240" placeholder="What did you enjoy about your swap?"></textarea>
+      <button class="button button-primary form-submit" type="submit">Save feedback</button>
+    </form>
+  </dialog>
+</body>
+</html>
