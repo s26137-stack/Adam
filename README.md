@@ -1,29 +1,31 @@
 # SkillSwap
 
-SkillSwap is a responsive, front-end prototype for trading an hour of know-how with a neighbor—no money involved. It uses plain HTML, CSS, and vanilla JavaScript, and stores your profile and swap activity in your browser's `localStorage`.
+SkillSwap is a responsive neighborhood skill-trading prototype built with HTML, CSS, and vanilla JavaScript. Profiles, swap proposals, swap feedback, and user reports can use Supabase. Nine sample neighbors remain available for local demos.
 
-## Run it
+## Run locally
 
-Open `index.html` in a modern browser. No build step, package installation, or server is required. For the smoothest local development experience, you can also serve this folder with any static file server.
+1. Copy `supabase-config.example.js` to `supabase-config.local.js`.
+2. Set `url` and `publishableKey` in the local config file. The real local config is ignored by Git.
+3. Serve this folder over HTTP, for example with `python -m http.server 8000`, then open `http://localhost:8000`.
 
-The profile form starts with sample details so you can explore the prototype quickly. Edit them to try different skills. Nine sample neighbors are included; two-way matches (they teach what you want to learn and want what you teach) are ranked first.
+The app uses Supabase anonymous sessions, so it does not ask users to sign in with email. Each browser gets its own Supabase identity. A browser's profile and swap history are stored remotely and are not portable to another device unless a sign-in method is added.
 
-## What works in this prototype
+If Supabase is not configured or unavailable, the prototype falls back to localStorage for profiles and demo swaps. Real profiles and swap requests require the migration below.
 
-- Create and edit a local profile.
-- Browse and rank nearby sample users.
-- Propose a swap with a message, suggested time, and public place.
-- Accept, decline, or cancel proposals, and mark an accepted swap as completed. A clearly labeled sample invitation is added to a new profile so recipient actions can be tried locally.
-- Leave a thumbs-up and short comment after a completed swap.
-- Report a user (demo-only confirmation) and view practical safety tips.
+## Set up Supabase
 
-All data stays in the current browser. There are no real accounts, messages, location checks, or notifications; reports and proposals are not sent to other people.
+1. In Supabase, enable **Anonymous Sign-Ins** under Authentication settings.
+2. Open the SQL Editor and run [`supabase/migrations/202612030001_init_skillswap.sql`](./supabase/migrations/202612030001_init_skillswap.sql).
+3. Copy the Project URL and the **publishable** (or legacy `anon`) key from Project Settings → API into `supabase-config.local.js`.
+4. Never use a `service_role` or secret key in this browser app. The migration enables Row Level Security and scopes profile, swap, feedback, and report access to anonymous authenticated users.
 
-## What to build next
+## GitHub deployment
 
-1. **Real accounts:** Add authentication, user-owned profiles, and secure server-side authorization.
-2. **Messaging:** Store swap proposals and follow-up messages in a database, with clear consent and abuse controls.
-3. **Location search:** Add an opt-in location radius and search without exposing precise home addresses.
-4. **Email notifications:** Notify people about proposals, responses, and upcoming swaps, with unsubscribe controls.
+`supabase-config.local.js` is intentionally excluded from Git, so credentials are not committed. For a hosted deployment, configure your hosting pipeline to provide the Project URL and publishable key at build/deploy time, or add an equivalent untracked runtime config. The publishable key is designed for browser use; RLS is still required.
 
-Keep sample data and local storage behind a small data-access layer when introducing an API, so the interface can use a real backend without changing its matching and interaction flows.
+## Next steps
+
+- Add email or magic-link accounts so people can access their profile from multiple devices.
+- Replace static demo neighbors with a richer location search and opt-in radius.
+- Add email notifications for swap proposals and responses.
+- Add a moderation workflow for user reports.

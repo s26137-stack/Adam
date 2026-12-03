@@ -19,6 +19,10 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 let profile = load(STORAGE_KEYS.profile, null);
 let swaps = load(STORAGE_KEYS.swaps, []);
+let remoteProfiles = [];
+let remoteSwaps = [];
+let activePeople = [];
+let backendReady = false;
 let activeSwapId = null;
 let activeSwapTab = "upcoming";
 let toastTimer;
@@ -77,7 +81,7 @@ function relatedSkill(first, second) {
 }
 
 function currentUserId() {
-  return "local-profile";
+  return backendReady ? window.skillSwapBackend.userId() : "local-profile";
 }
 
 function populateProfileForm() {
@@ -92,14 +96,22 @@ function updateHeader() {
   $("#header-name").textContent = profile ? profile.name.split(" ")[0] : "Join the neighborhood";
   $("#header-profile .avatar").textContent = profile ? profile.name.trim().charAt(0).toUpperCase() : "+";
   $("#header-profile").setAttribute("aria-label", profile ? "Edit your profile" : "Set up your profile");
-  const pending = swaps.filter(swap => swap.status === "pending" && swap.recipientId === currentUserId()).length;
+  const pending = [...swaps, ...remoteSwaps].filter(swap => swap.status === "pending" && swap.recipientId === currentUserId()).length;
   $("#pending-count").textContent = pending;
   $("#pending-count").hidden = !pending;
 }
 
 function getMatches() {
   if (!profile) return [];
-  return sampleUsers.map(user => ({
+  const colors = ["avatar-peach", "avatar-blue", "avatar-green", "avatar-lilac"];
+  const realPeople = remoteProfiles.map((user, index) => ({
+    ...user,
+    initials: user.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase(),
+    color: colors[index % colors.length],
+    source: "supabase"
+  }));
+  const demoPeople = sampleUsers.map(user => ({ ...user, source: "demo" }));
+  return [...realPeople, ...demoPeople].map(user => ({
     ...user,
     twoWay: relatedSkill(user.teach, profile.learn) && relatedSkill(user.learn, profile.teach)
   })).sort((a, b) => Number(b.twoWay) - Number(a.twoWay) || a.name.localeCompare(b.name));
@@ -107,6 +119,7 @@ function getMatches() {
 
 function renderMatches() {
   const people = getMatches();
+  activePeople = people;
   $("#matches-subtitle").textContent = `Showing friendly neighbors near ${profile.neighborhood}.`;
   $("#match-count").textContent = `${people.length} neighbors`;
   $("#matches-list").innerHTML = people.map(user => `
@@ -114,17 +127,20 @@ function renderMatches() {
       <div class="match-top">
         <span class="avatar match-avatar ${user.color}" aria-hidden="true">${escapeHtml(user.initials)}</span>
         <div class="match-identity"><h2>${escapeHtml(user.name)}</h2><span class="match-location">⌖ ${escapeHtml(user.neighborhood)}</span></div>
-        <span class="match-badge ${user.twoWay ? "" : "nearby"}">${user.twoWay ? "Two-way match ✦" : "Nearby match"}</span>
+        <span class="match-badge ${user.twoWay ? "" : "nearby"}">${user.twoWay ? "Two-way match ✦" : user.source === "demo" ? "Demo profile" : "Nearby match"}</span>
       </div>
       <div class="skill-pair">
         <div class="skill-box"><span class="skill-label">Can teach</span><div class="skill-name">${escapeHtml(user.teach)}</div><div class="skill-description">${escapeHtml(user.teachDescription)}</div></div>
         <div class="skill-box wants"><span class="skill-label">Wants to learn</span><div class="skill-name">${escapeHtml(user.learn)}</div></div>
       </div>
       <button class="button button-primary" data-propose="${escapeHtml(user.id)}">Propose a swap <span aria-hidden="true">↗</span></button>
-      <button class="report-button" data-report="${escapeHtml(user.name)}">Report user</button>
+      <button class="report-button" data-report="${escapeHtml(user.id)}">Report user</button>
     </article>`).join("");
   $("#matches-list").querySelectorAll("[data-propose]").forEach(button => button.addEventListener("click", () => openRequest(button.dataset.propose)));
-  $("#matches-list").querySelectorAll("[data-report]").forEach(button => button.addEventListener("click", () => reportUser(button.dataset.report)));
+  $("#matches-list").querySelectorAll("[data-report]").forEach(button => button.addEventListener("click", () => {
+    const person = activePeople.find(item => item.id === button.dataset.report);
+    if (person) reportUser(person);
+  }));
 }
 
 function escapeHtml(value) {
@@ -134,7 +150,7 @@ function escapeHtml(value) {
 }
 
 function openRequest(userId) {
-  const person = sampleUsers.find(item => item.id === userId);
+  const person = activePeople.find(item => item.id === userId);
   if (!person) return;
   activeSwapId = userId;
   $("#request-person").innerHTML = `<span class="avatar ${person.color}" aria-hidden="true">${escapeHtml(person.initials)}</span><div><strong>${escapeHtml(person.name)} · ${escapeHtml(person.neighborhood)}</strong><span>They can teach ${escapeHtml(person.teach)}; they want to learn ${escapeHtml(person.learn)}.</span></div>`;
@@ -149,7 +165,8 @@ function openRequest(userId) {
 
 function renderSwaps() {
   const list = $("#swaps-list");
-  const filtered = swaps.filter(swap => swap.status === activeSwapTab);
+  const allSwaps = [...swaps, ...remoteSwaps];
+  const filtered = allSwaps.filter(swap => swap.status === activeSwapTab);
   $$(".swap-tab").forEach(tab => {
     const active = tab.dataset.status === activeSwapTab;
     tab.classList.toggle("active", active);
@@ -187,9 +204,26 @@ function swapCard(swap) {
   return `<article class="swap-card"><div class="swap-content"><span class="status-pill ${swap.status}">${statusLabel}</span><h2>${escapeHtml(personName)}</h2><p class="swap-subtitle">${escapeHtml(swap.summary)}${swap.demo ? " · sample invitation" : ""}</p>${swap.message ? `<p class="swap-subtitle">“${escapeHtml(swap.message)}”</p>` : ""}<div class="swap-details"><span>◷ ${escapeHtml(formattedDate)}</span><span>⌖ ${escapeHtml(swap.place)}</span></div>${swap.feedback ? `<p class="swap-feedback">👍 ${escapeHtml(swap.feedback.comment || "You left a thumbs-up.")}</p>` : ""}</div><div class="swap-actions">${actions}</div></article>`;
 }
 
-function handleSwapAction(action, id) {
-  const swap = swaps.find(item => item.id === id);
+async function handleSwapAction(action, id) {
+  const swap = [...swaps, ...remoteSwaps].find(item => item.id === id);
   if (!swap) return;
+  if (swap.source === "supabase") {
+    if (action === "feedback") {
+      activeSwapId = id;
+      $("#feedback-dialog").showModal();
+      return;
+    }
+    try {
+      await window.skillSwapBackend.updateSwap(action, id);
+      remoteSwaps = await window.skillSwapBackend.getSwaps();
+      updateHeader();
+      renderSwaps();
+    } catch (error) {
+      console.error("Unable to update Supabase swap", error);
+      showToast(`Couldn't update the swap: ${error.message}`);
+    }
+    return;
+  }
   if (action === "accept") swap.status = "upcoming";
   if (action === "decline" || action === "cancel") swaps = swaps.filter(item => item.id !== id);
   if (action === "complete") swap.status = "completed";
@@ -203,9 +237,23 @@ function handleSwapAction(action, id) {
   renderSwaps();
 }
 
-function reportUser(name) {
-  const confirmed = window.confirm(`Report ${name} for review? This demo will not send a report to a service.`);
-  if (confirmed) showToast("Thanks for looking out for the community. Reporting isn't connected in this demo.");
+async function reportUser(person) {
+  const name = typeof person === "string" ? person : person.name;
+  const confirmed = window.confirm(`Report ${name} for review?`);
+  if (!confirmed) return;
+  if (backendReady && person && person.source === "supabase") {
+    const reason = window.prompt("Briefly tell us why you're reporting this user:", "");
+    if (!reason || !reason.trim()) return;
+    try {
+      await window.skillSwapBackend.reportUser(person.id, reason.trim());
+      showToast("Thanks. Your report was sent privately to the community team.");
+    } catch (error) {
+      console.error("Unable to submit user report", error);
+      showToast(`Couldn't submit the report: ${error.message}`);
+    }
+    return;
+  }
+  showToast("Thanks for looking out for the community. Reports are demo-only for sample profiles.");
 }
 
 $$("[data-page]").forEach(button => button.addEventListener("click", event => {
@@ -217,11 +265,23 @@ $$("[data-page]").forEach(button => button.addEventListener("click", event => {
 }));
 
 $("#header-profile").addEventListener("click", () => navigate("profile"));
-$("#profile-form").addEventListener("submit", event => {
+$("#profile-form").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
   const isNewProfile = !profile;
-  profile = Object.fromEntries(["name", "neighborhood", "teach", "teachDescription", "learn"].map(key => [key, form.elements[key].value.trim()]));
+  const nextProfile = Object.fromEntries(["name", "neighborhood", "teach", "teachDescription", "learn"].map(key => [key, form.elements[key].value.trim()]));
+  if (backendReady) {
+    try {
+      profile = await window.skillSwapBackend.saveProfile(nextProfile);
+    } catch (error) {
+      console.error("Unable to save Supabase profile", error);
+      showToast(`Couldn't save your profile: ${error.message}`);
+      return;
+    }
+  } else {
+    profile = nextProfile;
+    save(STORAGE_KEYS.profile, profile);
+  }
   if (isNewProfile && swaps.length === 0) {
     const neighbor = sampleUsers.find(person => person.id === "leo");
     const suggested = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
@@ -241,17 +301,43 @@ $("#profile-form").addEventListener("submit", event => {
     });
     save(STORAGE_KEYS.swaps, swaps);
   }
-  save(STORAGE_KEYS.profile, profile);
+  if (backendReady) {
+    try {
+      remoteProfiles = await window.skillSwapBackend.getProfiles();
+    } catch (error) {
+      console.error("Unable to refresh Supabase matches", error);
+      showToast(`Profile saved, but matches couldn't refresh: ${error.message}`);
+    }
+  }
   updateHeader();
   navigate("matches");
   showToast("Your profile is ready. Here are some neighbors to meet!");
 });
 
-$("#request-form").addEventListener("submit", event => {
+$("#request-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const person = sampleUsers.find(item => item.id === activeSwapId);
+  const person = activePeople.find(item => item.id === activeSwapId);
   if (!person) return;
   const form = event.currentTarget;
+  const values = {
+    message: form.elements.message.value.trim(),
+    time: form.elements.time.value,
+    place: form.elements.place.value.trim()
+  };
+  if (backendReady && person.source === "supabase") {
+    try {
+      await window.skillSwapBackend.createSwap(person, values, `${profile.teach} ↔ ${person.teach}`);
+      remoteSwaps = await window.skillSwapBackend.getSwaps();
+      updateHeader();
+      activeSwapTab = "pending";
+      navigate("swaps");
+      showToast(`Your proposal to ${person.name.split(" ")[0]} was sent.`);
+    } catch (error) {
+      console.error("Unable to create Supabase swap request", error);
+      showToast(`Couldn't send the proposal: ${error.message}`);
+    }
+    return;
+  }
   const newSwap = {
     id: `swap-${Date.now()}`,
     personId: person.id,
@@ -259,9 +345,9 @@ $("#request-form").addEventListener("submit", event => {
     recipientId: person.id === "local-profile" ? currentUserId() : person.id,
     status: "pending",
     summary: `${profile.teach} ↔ ${person.teach}`,
-    message: form.elements.message.value.trim(),
-    time: form.elements.time.value,
-    place: form.elements.place.value.trim(),
+    message: values.message,
+    time: values.time,
+    place: values.place,
     createdAt: new Date().toISOString()
   };
   swaps.push(newSwap);
@@ -277,12 +363,25 @@ $$(".swap-tab").forEach(tab => tab.addEventListener("click", () => {
   renderSwaps();
 }));
 
-$("#feedback-form").addEventListener("submit", event => {
+$("#feedback-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const swap = swaps.find(item => item.id === activeSwapId);
+  const swap = [...swaps, ...remoteSwaps].find(item => item.id === activeSwapId);
   if (swap) {
-    swap.feedback = { rating: $("#feedback-rating").value, comment: $("#feedback-comment").value.trim() };
-    save(STORAGE_KEYS.swaps, swaps);
+    const rating = $("#feedback-rating").value;
+    const comment = $("#feedback-comment").value.trim();
+    if (swap.source === "supabase") {
+      try {
+        await window.skillSwapBackend.saveFeedback(swap.id, rating, comment);
+        remoteSwaps = await window.skillSwapBackend.getSwaps();
+      } catch (error) {
+        console.error("Unable to save Supabase feedback", error);
+        showToast(`Couldn't save feedback: ${error.message}`);
+        return;
+      }
+    } else {
+      swap.feedback = { rating, comment };
+      save(STORAGE_KEYS.swaps, swaps);
+    }
   }
   $("#feedback-dialog").close();
   event.currentTarget.reset();
@@ -294,7 +393,7 @@ $(".dialog-close").addEventListener("click", () => $("#feedback-dialog").close()
 $("#feedback-dialog").addEventListener("click", event => {
   if (event.target === event.currentTarget) event.currentTarget.close();
 });
-$("#report-general").addEventListener("click", () => reportUser("a community concern"));
+$("#report-general").addEventListener("click", () => showToast("For safety concerns, please contact your local community team."));
 
 if (profile) {
   populateProfileForm();
@@ -308,3 +407,36 @@ if (profile) {
   $("#profile-form").elements.learn.value = "Basic bike repair";
   updateHeader();
 }
+
+async function initializeBackend() {
+  const backend = window.skillSwapBackend;
+  if (!backend || !backend.isConfigured()) return;
+  try {
+    await backend.initialize();
+    backendReady = true;
+    try {
+      const savedProfile = await backend.getProfile();
+      if (savedProfile) {
+        profile = savedProfile;
+      } else if (profile) {
+        profile = await backend.saveProfile(profile);
+      }
+      remoteProfiles = await backend.getProfiles();
+      remoteSwaps = await backend.getSwaps();
+      updateHeader();
+      if (profile) populateProfileForm();
+      if ($("#matches-page").classList.contains("active")) renderMatches();
+      if ($("#swaps-page").classList.contains("active")) renderSwaps();
+      showToast("Connected to Supabase. Your profile and swaps sync to your account.");
+    } catch (error) {
+      backendReady = false;
+      console.error("Supabase data setup is incomplete", error);
+      showToast(`Supabase sign-in is ready, but the database needs setup: ${error.message}`);
+    }
+  } catch (error) {
+    console.error("Supabase initialization failed", error);
+    showToast(`Supabase connection failed: ${error.message}`);
+  }
+}
+
+initializeBackend();
